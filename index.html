@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class=""> 
+    <div class="min-h-screen bg-gradient-to-r from-cyan-100 to-blue-700 flex items-center justify-center">
+        <div class="max-w-md w-full p-6 rounded-3xl shadow-lg bg-gray-100">
+          <h1 class="text-2xl font-bold text-center mb-6">แบบฟอร์มขอโอนย้ายคณะ</h1>
+          
+          <!-- ฟอร์ม -->
+        <form id="transferForm" class="space-y-4">
+            <!-- รหัสนักศึกษา -->
+            <div>
+              <label for="studentId" class="block">รหัสนักศึกษา</label>
+              <input type="text" id="studentId" class="border p-2 w-full" required>
+              <p class="text-red-500 text-sm hidden" id="studentIdError"></p>
+            </div>
+          
+            <!-- ชื่อ–นามสกุล -->
+            <div>
+              <label for="fullName" class="block">ชื่อ–นามสกุล</label>
+              <input type="text" id="fullName" class="border p-2 w-full" required>
+              <p class="text-red-500 text-sm hidden" id="fullNameError"></p>
+            </div>
+          
+            <!-- เบอร์โทร -->
+            <div>
+              <label for="phone" class="block">เบอร์โทรศัพท์</label>
+              <input type="text" id="phone" class="border p-2 w-full" required>
+              <p class="text-red-500 text-sm hidden" id="phoneError"></p>
+            </div>
+          
+            <!-- อีเมล -->
+            <div>
+              <label for="email" class="block">อีเมล</label>
+              <input type="email" id="email" class="border p-2 w-full" required>
+              <p class="text-red-500 text-sm hidden" id="emailError"></p>
+            </div>
+          
+            <!-- คณะเดิม -->
+            <div>
+              <label for="currentMajor" class="block">คณะ/สาขาเดิม</label>
+              <select id="currentMajor" class="border p-2 w-full" required>
+                <option value="">-- เลือก --</option>
+                <option value="วิศวกรรมศาสตร์">วิศวกรรมศาสตร์</option>
+                <option value="วิทยาศาสตร์">วิทยาศาสตร์</option>
+              </select>
+              <p class="text-red-500 text-sm hidden" id="currentMajorError"></p>
+            </div>
+          
+            <!-- คณะใหม่ -->
+            <div>
+              <label for="newMajor" class="block">คณะ/สาขาที่ต้องการย้าย</label>
+              <select id="newMajor" class="border p-2 w-full" required>
+                <option value="">-- เลือก --</option>
+                <option value="วิศวกรรมศาสตร์">วิศวกรรมศาสตร์</option>
+                <option value="วิทยาศาสตร์">วิทยาศาสตร์</option>
+              </select>
+              <p class="text-red-500 text-sm hidden" id="newMajorError"></p>
+            </div>
+          
+            <!-- เหตุผล -->
+            <div>
+              <label class="block">เหตุผลการขอโอนย้าย</label>
+              <label><input type="checkbox" value="เปลี่ยนความสนใจ"> เปลี่ยนความสนใจ</label><br>
+              <label><input type="checkbox" value="เหตุผลด้านสุขภาพ"> เหตุผลด้านสุขภาพ</label><br>
+              <label><input type="checkbox" id="otherReasonCheck" value="อื่นๆ"> อื่นๆ</label>
+              <textarea id="otherReason" class="border p-2 w-full mt-2 hidden" placeholder="กรอกรายละเอียด"></textarea>
+              <p class="text-red-500 text-sm hidden" id="otherReasonError"></p>
+            </div>
+          
+            <!-- อัปโหลดไฟล์ -->
+            <div>
+              <label for="document" class="block">เอกสารประกอบ (PDF)</label>
+              <input type="file" id="document" accept=".pdf" required>
+              <p class="text-red-500 text-sm hidden" id="documentError"></p>
+            </div>
+          
+            <!-- ยืนยัน -->
+            <div>
+              <label>
+                <input type="checkbox" id="confirm"> ยืนยันว่าข้อมูลเป็นจริง
+              </label>
+              <p class="text-red-500 text-sm hidden" id="confirmError"></p>
+            </div>
+          
+            <!-- ปุ่ม -->
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">
+              ส่งคำร้อง
+            </button>
+          </form>
+        </div>
+    </div>
+    <script>
+        document.getElementById('otherReasonCheck').addEventListener('change', function() {
+  document.getElementById('otherReason').classList.toggle('hidden', !this.checked);
+});
+
+document.getElementById('transferForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  let valid = true;
+
+  // ดึงค่าจาก input
+  const studentId = document.getElementById('studentId').value.trim();
+  const fullName = document.getElementById('fullName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const currentMajor = document.getElementById('currentMajor').value;
+  const newMajor = document.getElementById('newMajor').value;
+  const otherReasonCheck = document.getElementById('otherReasonCheck').checked;
+  const otherReason = document.getElementById('otherReason').value.trim();
+  const documentFile = document.getElementById('document').files[0];
+  const confirm = document.getElementById('confirm').checked;
+
+  // Reset error
+  document.querySelectorAll('p.text-red-500').forEach(el => el.classList.add('hidden'));
+
+  // ตรวจสอบแต่ละฟิลด์
+  if (!/^\d{8}$/.test(studentId)) {
+    showError('studentIdError', 'กรุณากรอกรหัสนักศึกษาให้ถูกต้อง');
+    valid = false;
+  }
+  if (!/^[ก-๙a-zA-Z\s]{2,}\s+[ก-๙a-zA-Z\s]{2,}$/.test(fullName)) {
+    showError('fullNameError', 'กรุณากรอกชื่อและนามสกุล');
+    valid = false;
+  }
+  if (!/^0\d{9}$/.test(phone)) {
+    showError('phoneError', 'เบอร์โทรศัพท์ต้องมี 10 หลัก');
+    valid = false;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showError('emailError', 'กรุณากรอกอีเมลให้ถูกต้อง');
+    valid = false;
+  }
+  if (currentMajor === '') {
+    showError('currentMajorError', 'กรุณาเลือกคณะ/สาขาเดิม');
+    valid = false;
+  }
+  if (newMajor === '' || newMajor === currentMajor) {
+    showError('newMajorError', 'คณะ/สาขาใหม่ต้องไม่ซ้ำกับเดิม');
+    valid = false;
+  }
+  if (otherReasonCheck && otherReason === '') {
+    showError('otherReasonError', 'กรุณาระบุเหตุผลเพิ่มเติม');
+    valid = false;
+  }
+  if (!documentFile || documentFile.type !== 'application/pdf' || documentFile.size > 2 * 1024 * 1024) {
+    showError('documentError', 'ไฟล์ต้องเป็น PDF และขนาดไม่เกิน 2MB');
+    valid = false;
+  }
+  if (!confirm) {
+    showError('confirmError', 'กรุณายืนยันข้อมูล');
+    valid = false;
+  }
+
+  if (valid) {
+    alert('ส่งคำร้องสำเร็จ');
+    this.submit();
+  }
+});
+
+function showError(id, message) {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.classList.remove('hidden');
+}
+
+    </script>
+</body>
+</html>
